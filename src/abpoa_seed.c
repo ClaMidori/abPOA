@@ -487,6 +487,13 @@ static int get_chain_score(int max_bw, int *score, int i_qpos, int i_tpos, int j
 //          strand<<63 | tpos<<32 | qpos
 int abpoa_dp_chaining(void *km, ab_u64_v *anchors, ab_u64_v *par_anchors, abpoa_para_t *abpt, int tlen, int qlen, int verbose) {
     int i, j, st, n_a = anchors->n;
+    // No minimizer hits: do not allocate zero bytes or pass NULL to memset.
+    // An empty chain is the natural result; leave downstream POA to align
+    // the input sequences without seed partitions.
+    if (n_a == 0) {
+        par_anchors->n = 0;
+        return 0;
+    }
     int *score = (int32_t*)kmalloc(km, n_a * 4), *pre_id = (int32_t*)kmalloc(km, n_a * 4), *end_pos = (int32_t*)kmalloc(km, n_a * 4);
     memset(end_pos, 0, n_a * 4);
 
